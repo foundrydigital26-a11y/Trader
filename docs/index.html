@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Portfolio" />
+<meta name="theme-color" content="#05070d" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icon.svg" />
+<title>Portfolio</title>
+<style>
+  :root{
+    --bg:#05070d; --bg2:#0a0f1c; --panel:#0f1626; --panel2:#141d31; --line:#1e2942;
+    --text:#eaf0fb; --muted:#8290ad; --accent:#6ea0ff;
+    --green:#2bd47e; --greenDim:#1c7a4d; --red:#ff5468; --redDim:#8f2f3a;
+    --gold:#ffce5c;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(110,160,255,.10), transparent 60%),
+    radial-gradient(900px 500px at -10% 0%, rgba(43,212,126,.06), transparent 55%),
+    var(--bg);
+    color:var(--text);min-height:100%;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  body{padding:max(16px,env(safe-area-inset-top)) 14px calc(34px + env(safe-area-inset-bottom));
+    max-width:780px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+  .brand{display:flex;align-items:center;gap:11px}
+  .logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#6ea0ff,#2bd47e);
+    display:grid;place-items:center;font-weight:900;color:#05070d;font-size:18px;box-shadow:0 8px 22px rgba(110,160,255,.35)}
+  h1{font-size:19px;margin:0;font-weight:800;letter-spacing:.2px}
+  .sub{color:var(--muted);font-size:11.5px;margin-top:2px;display:flex;align-items:center;gap:6px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+  .dot.off{background:var(--muted);box-shadow:none}
+  .iconbtn{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--text);
+    width:42px;height:42px;border-radius:13px;font-size:18px;display:grid;place-items:center;cursor:pointer;
+    transition:transform .08s}
+  .iconbtn:active{transform:scale(.92)}
+  .row-btns{display:flex;gap:8px}
+  .card{position:relative;background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:1px solid var(--line);border-radius:22px;padding:20px;overflow:hidden;
+    box-shadow:0 20px 50px rgba(0,0,0,.45);margin-bottom:14px}
+  .total-label{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1.4px}
+  .total{font-size:44px;font-weight:850;letter-spacing:-1px;line-height:1.02;margin-top:4px;
+    font-variant-numeric:tabular-nums}
+  .delta-line{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:700;font-size:15px}
+  .arrow{font-size:13px}
+  .spark-hero{position:absolute;right:0;bottom:0;left:0;height:64px;opacity:.55;pointer-events:none}
+  .chips{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;position:relative;z-index:2}
+  .chip{flex:1;min-width:150px;background:rgba(255,255,255,.035);border:1px solid var(--line);
+    border-radius:15px;padding:12px 14px}
+  .chip .k{color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:1px}
+  .chip .v{font-size:19px;font-weight:800;margin-top:5px;font-variant-numeric:tabular-nums}
+  .chip .v small{font-size:12.5px;font-weight:700;opacity:.85;margin-left:5px}
+  .green{color:var(--green)} .red{color:var(--red)} .gold{color:var(--gold)}
+  /* allocation bar */
+  .alloc{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:16px 0 0;border:1px solid var(--line)}
+  .alloc span{height:100%}
+  /* movers */
+  .movers{display:flex;gap:10px;margin-bottom:14px}
+  .mover{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px 14px}
+  .mover .k{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px}
+  .mover .s{font-weight:800;font-size:16px;margin-top:4px}
+  .mover .p{font-weight:700;font-size:13px;margin-top:1px}
+  .section-title{display:flex;justify-content:space-between;align-items:center;
+    margin:10px 4px 10px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1.2px}
+  .sortbtns{display:flex;gap:6px}
+  .sortbtns button{appearance:none;border:1px solid var(--line);background:transparent;color:var(--muted);
+    font-size:11px;padding:5px 9px;border-radius:9px;cursor:pointer;font-weight:700;letter-spacing:.3px}
+  .sortbtns button.on{background:var(--accent);color:#05070d;border-color:var(--accent)}
+  ul.holdings{list-style:none;margin:0;padding:0}
+  li.pos{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);
+    border-radius:16px;padding:13px 14px;margin-bottom:10px;
+    display:grid;grid-template-columns:1fr 64px auto;gap:3px 12px;align-items:center}
+  .sym{font-weight:800;font-size:16px;display:flex;align-items:center;gap:7px}
+  .meta{color:var(--muted);font-size:11.5px;margin-top:3px;font-variant-numeric:tabular-nums}
+  .val{text-align:right;font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
+  .delta{text-align:right;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+  .spark-cell{grid-row:span 2;align-self:center}
+  .pill{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:800}
+  .pill.green{background:rgba(43,212,126,.16)} .pill.red{background:rgba(255,84,104,.16)}
+  .pill.flat{background:rgba(130,144,173,.18);color:var(--muted)}
+  .updated{color:var(--muted);font-size:11.5px;text-align:center;margin-top:14px}
+  .spin{display:inline-block;width:12px;height:12px;border:2px solid var(--muted);
+    border-top-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-1px}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .banner{background:rgba(255,84,104,.12);border:1px solid rgba(255,84,104,.4);color:#ffd6da;
+    border-radius:13px;padding:10px 13px;font-size:12.5px;margin-bottom:12px;display:none}
+  /* editor */
+  .overlay{position:fixed;inset:0;background:rgba(2,4,9,.66);backdrop-filter:blur(6px);
+    display:none;align-items:flex-end;justify-content:center;z-index:50}
+  .overlay.open{display:flex}
+  .sheet{background:var(--bg2);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;
+    max-width:780px;max-height:90vh;overflow:auto;padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
+  .sheet h2{margin:2px 0 4px;font-size:18px}
+  .edit-row{display:grid;grid-template-columns:1.1fr .85fr .85fr 34px;gap:8px;margin-bottom:8px;align-items:center}
+  .edit-row.head{color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
+  input{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);
+    border-radius:11px;padding:12px 10px;font-size:15px;font-family:inherit}
+  input:focus{outline:none;border-color:var(--accent)}
+  .del{background:transparent;border:none;color:var(--red);font-size:21px;cursor:pointer}
+  .btn{appearance:none;border:none;border-radius:13px;padding:14px 16px;font-size:15px;font-weight:800;
+    cursor:pointer;width:100%}
+  .btn.primary{background:linear-gradient(135deg,#6ea0ff,#2bd47e);color:#05070d;margin-top:10px}
+  .btn.ghost{background:var(--panel);color:var(--text);border:1px solid var(--line);margin-top:8px}
+  .hint{color:var(--muted);font-size:12px;margin:10px 2px;line-height:1.5}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">$</div>
+      <div>
+        <h1>Portfolio</h1>
+        <div class="sub"><span class="dot" id="liveDot"></span><span id="status">Loading…</span></div>
+      </div>
+    </div>
+    <div class="row-btns">
+      <button class="iconbtn" id="refreshBtn" title="Refresh">&#x21bb;</button>
+      <button class="iconbtn" id="editBtn" title="Edit holdings">&#9881;</button>
+    </div>
+  </header>
+
+  <div class="banner" id="banner"></div>
+
+  <div class="card">
+    <svg class="spark-hero" id="heroSpark" preserveAspectRatio="none" viewBox="0 0 100 40"></svg>
+    <div style="position:relative;z-index:2">
+      <div class="total-label">Total Value</div>
+      <div class="total" id="totalValue">—</div>
+      <div class="delta-line" id="dayLine"></div>
+      <div class="alloc" id="alloc"></div>
+      <div class="chips">
+        <div class="chip">
+          <div class="k">Total Gain / Loss</div>
+          <div class="v" id="totalGain">—</div>
+        </div>
+        <div class="chip">
+          <div class="k">Invested · Cash</div>
+          <div class="v" id="investedCash" style="font-size:15px">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="movers">
+    <div class="mover"><div class="k">▲ Top mover today</div><div class="s" id="topSym">—</div><div class="p" id="topPct"></div></div>
+    <div class="mover"><div class="k">▼ Worst today</div><div class="s" id="botSym">—</div><div class="p" id="botPct"></div></div>
+  </div>
+
+  <div class="section-title">
+    <span>Holdings · <span id="posCount"></span></span>
+    <span class="sortbtns" id="sort">
+      <button data-k="value" class="on">Value</button>
+      <button data-k="day">Today</button>
+      <button data-k="gain">Gain</button>
+    </span>
+  </div>
+  <ul class="holdings" id="holdings"></ul>
+  <div class="updated" id="updated"></div>
+
+  <!-- Editor sheet -->
+  <div class="overlay" id="overlay">
+    <div class="sheet">
+      <h2>Edit holdings</h2>
+      <div class="hint">Ticker, shares, and your average cost per share. Use <b>CASH</b> as the ticker for cash / money-market (cost stays 1). Saved on this device only.</div>
+      <div class="edit-row head"><div>Ticker</div><div>Shares</div><div>Avg cost</div><div></div></div>
+      <div id="editRows"></div>
+      <button class="btn ghost" id="addRow">+ Add holding</button>
+      <button class="btn primary" id="saveBtn">Save</button>
+      <button class="btn ghost" id="cancelBtn">Cancel</button>
+      <div class="hint">In Safari tap <b>Share → Add to Home Screen</b> to open this like an app. Quotes auto-refresh every 20&nbsp;minutes and whenever you reopen it.</div>
+    </div>
+  </div>
+
+<script>
+//==================================================================
+// CONFIG — your holdings (avg cost computed from the Merrill snapshot).
+// Edit here OR tap the gear to edit on your phone. CASH = money market.
+//==================================================================
+const DEFAULT_HOLDINGS = [
+  { symbol:"SCHD", shares:416,  cost:30.89  },
+  { symbol:"LNG",  shares:33,   cost:260.10 },
+  { symbol:"XLU",  shares:173,  cost:46.21  },
+  { symbol:"NVDA", shares:35,   cost:185.89 },
+  { symbol:"MSFT", shares:17,   cost:405.76 },
+  { symbol:"IREN", shares:107,  cost:36.45  },
+  { symbol:"NOW",  shares:60,   cost:130.05 },
+  { symbol:"APLD", shares:134,  cost:48.88  },
+  { symbol:"CAH",  shares:25,   cost:214.02 },
+  { symbol:"PLTR", shares:40,   cost:151.55 },
+  { symbol:"AVAV", shares:28,   cost:190.01 },
+  { symbol:"ASTS", shares:51,   cost:92.92  },
+  { symbol:"BWXT", shares:16,   cost:223.28 },
+  { symbol:"CASH", shares:1164.76, cost:1   }
+];
+
+const REFRESH_MS = 20*60*1000;
+const LS_HOLD = "portfolio.holdings.v2";
+const LS_SNAP = "portfolio.snapshot.v2";
+const PROXIES = [
+  u => "https://corsproxy.io/?url=" + encodeURIComponent(u),
+  u => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u),
+  u => "https://thingproxy.freeboard.io/fetch/" + u
+];
+const ALLOC_COLORS = ["#6ea0ff","#2bd47e","#ffce5c","#ff8d5c","#b78cff","#5cd6ff","#ff6fae",
+  "#9ad84b","#ff5468","#4be0c0","#d0a36a","#7c9cff","#e0e0e0","#42506b"];
+
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt0 = n => n.toLocaleString("en-US",{maximumFractionDigits:0});
+const usd = n => (n<0?"-$":"$") + fmt(Math.abs(n));
+const usd0 = n => (n<0?"-$":"$") + fmt0(Math.abs(n));
+const pct = n => (n>=0?"+":"") + n.toFixed(2) + "%";
+const cls = n => n>0 ? "green" : n<0 ? "red" : "flat";
+
+let holdings = loadHoldings();
+let lastFetch = 0;
+let sortKey = "value";
+let lastRows = null, lastTime = 0, lastStale = false;
+
+function isCash(h){ return (h.symbol||"").toUpperCase()==="CASH" || h.cash; }
+function loadHoldings(){
+  try{ const a = JSON.parse(localStorage.getItem(LS_HOLD)); if(Array.isArray(a)&&a.length) return a; }catch(e){}
+  return DEFAULT_HOLDINGS.slice();
+}
+function saveHoldings(){ localStorage.setItem(LS_HOLD, JSON.stringify(holdings)); }
+
+async function fetchJSON(url){
+  let err;
+  for(const p of PROXIES){
+    try{
+      const r = await fetch(p(url), {cache:"no-store"});
+      if(!r.ok){ err="HTTP "+r.status; continue; }
+      return JSON.parse(await r.text());
+    }catch(e){ err=e.message; }
+  }
+  throw new Error(err||"fetch failed");
+}
+async function quote(symbol){
+  const url = "https://query1.finance.yahoo.com/v8/finance/chart/"+
+    encodeURIComponent(symbol)+"?range=1d&interval=5m";
+  const j = await fetchJSON(url);
+  const res = j && j.chart && j.chart.result && j.chart.result[0];
+  const m = res && res.meta;
+  if(!m || typeof m.regularMarketPrice!=="number") throw new Error("no data");
+  const prev = (typeof m.chartPreviousClose==="number")?m.chartPreviousClose
+             : (typeof m.previousClose==="number")?m.previousClose:m.regularMarketPrice;
+  let series = [];
+  try{ series = (res.indicators.quote[0].close||[]).filter(v=>typeof v==="number"); }catch(e){}
+  return { symbol, price:m.regularMarketPrice, prevClose:prev, series };
+}
+
+async function refresh(){
+  setStatus("Refreshing…", true, false);
+  $("banner").style.display="none";
+  const live = holdings.filter(h=>!isCash(h));
+  const results = await Promise.allSettled(live.map(h=>quote(h.symbol)));
+  const quotes = {}; const failed=[];
+  results.forEach((r,i)=>{
+    if(r.status==="fulfilled") quotes[r.value.symbol.toUpperCase()] = r.value;
+    else failed.push(live[i].symbol);
+  });
+
+  if(Object.keys(quotes).length===0){
+    const snap = loadSnapshot();
+    if(snap){ buildRows(snap.holdings, snap.quotes); lastTime=snap.time; lastStale=true; draw(); }
+    showBanner("Couldn't reach the quote service. Showing last saved values — will retry automatically.");
+    setStatus("Offline · last "+(loadSnapshot()?timeAgo(loadSnapshot().time):"never"), false, true);
+    return;
+  }
+  lastFetch = Date.now();
+  saveSnapshot(holdings, quotes, lastFetch);
+  buildRows(holdings, quotes); lastTime=lastFetch; lastStale=false;
+  draw();
+  if(failed.length) showBanner("No live data for: "+failed.join(", ")+". Check the symbol.");
+}
+
+// compute per-holding metrics into lastRows
+function buildRows(hold, quotes){
+  lastRows = hold.map(h=>{
+    const shares = num(h.shares), cost = num(h.cost);
+    if(isCash(h)){
+      const value = shares*1;
+      return {symbol:"CASH", cash:true, shares, value, price:1, day:0, dayP:0, gain:0, gainP:0, series:null};
+    }
+    const q = quotes[(h.symbol||"").toUpperCase()];
+    if(!q) return {symbol:h.symbol, shares, value:0, price:null, day:0, dayP:0, gain:0, gainP:0, series:null, nodata:true};
+    const value = shares*q.price;
+    const day   = shares*(q.price-q.prevClose);
+    const dayP  = q.prevClose ? (q.price/q.prevClose-1)*100 : 0;
+    const gain  = value - shares*cost;
+    const gainP = cost>0 ? (q.price/cost-1)*100 : 0;
+    return {symbol:h.symbol, shares, cost, value, price:q.price, day, dayP, gain, gainP, series:q.series, prevClose:q.prevClose};
+  });
+}
+
+function sparkSVG(series, base, w, h){
+  if(!series || series.length<2) return "";
+  const min=Math.min(...series), max=Math.max(...series);
+  const rng=(max-min)||1;
+  const pts=series.map((v,i)=>{
+    const x=(i/(series.length-1))*w;
+    const y=h-((v-min)/rng)*(h-2)-1;
+    return x.toFixed(1)+","+y.toFixed(1);
+  }).join(" ");
+  const up = series[series.length-1] >= (base!=null?base:series[0]);
+  const col = up?"var(--green)":"var(--red)";
+  return `<polyline fill="none" stroke="${col}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/>`;
+}
+
+function draw(){
+  const rows = lastRows.slice();
+  // totals
+  let totalVal=0, totalCost=0, totalDay=0, invested=0, cash=0, priced=0, n=0;
+  rows.forEach(r=>{
+    totalVal+=r.value;
+    if(r.cash){ cash+=r.value; return; }
+    n++;
+    if(r.nodata) return;
+    priced++; invested+=r.value; totalCost+=r.shares*r.cost; totalDay+=r.day;
+  });
+  const dayBase = totalVal-totalDay;
+  const dayP = dayBase>0 ? totalDay/dayBase*100 : 0;
+  const gain = invested-totalCost;
+  const gainP = totalCost>0 ? gain/totalCost*100 : 0;
+
+  animateValue($("totalValue"), totalVal);
+  $("dayLine").innerHTML =
+    `<span class="${cls(totalDay)}"><span class="arrow">${totalDay>=0?"▲":"▼"}</span> ${usd(Math.abs(totalDay))} <small>(${pct(dayP)})</small> today</span>`;
+  $("totalGain").innerHTML = `<span class="${cls(gain)}">${gain>=0?"+":"-"}${usd(Math.abs(gain))}<small>${pct(gainP)}</small></span>`;
+  $("investedCash").innerHTML = `${usd0(invested)} <small style="color:var(--muted)">· ${usd0(cash)} cash</small>`;
+  $("posCount").textContent = priced+"/"+n+" priced";
+
+  // allocation bar
+  const alloc = rows.filter(r=>r.value>0).sort((a,b)=>b.value-a.value);
+  $("alloc").innerHTML = alloc.map((r,i)=>{
+    const w=(r.value/totalVal*100).toFixed(2);
+    const c=r.cash?"#42506b":ALLOC_COLORS[i%ALLOC_COLORS.length];
+    return `<span style="width:${w}%;background:${c}" title="${r.symbol} ${w}%"></span>`;
+  }).join("");
+
+  // movers (exclude cash / nodata)
+  const movable = rows.filter(r=>!r.cash && !r.nodata);
+  if(movable.length){
+    const top=[...movable].sort((a,b)=>b.dayP-a.dayP)[0];
+    const bot=[...movable].sort((a,b)=>a.dayP-b.dayP)[0];
+    $("topSym").textContent=top.symbol; $("topPct").className="p "+cls(top.dayP); $("topPct").textContent=pct(top.dayP)+" · "+usd0(top.day);
+    $("botSym").textContent=bot.symbol; $("botPct").className="p "+cls(bot.dayP); $("botPct").textContent=pct(bot.dayP)+" · "+usd0(bot.day);
+  }
+
+  // hero sparkline = summed intraday portfolio value
+  $("heroSpark").innerHTML = sparkSVG(portfolioSeries(rows), dayBase, 100, 40);
+
+  // holdings list (sorted)
+  const sorted = rows.slice().sort((a,b)=>{
+    if(a.cash!==b.cash) return a.cash?1:-1; // cash last
+    if(sortKey==="day")  return b.day-a.day;
+    if(sortKey==="gain") return b.gain-a.gain;
+    return b.value-a.value;
+  });
+  const ul=$("holdings"); ul.innerHTML="";
+  sorted.forEach(r=>{
+    const li=document.createElement("li"); li.className="pos";
+    if(r.cash){
+      li.innerHTML=`<div><div class="sym">CASH</div><div class="meta">${fmt0(r.shares)} · money market</div></div>
+        <div class="spark-cell"></div>
+        <div class="val">${usd(r.value)}</div>
+        <div class="delta flat">—</div>`;
+      ul.appendChild(li); return;
+    }
+    if(r.nodata){
+      li.innerHTML=`<div><div class="sym">${esc(r.symbol)}</div><div class="meta">${fmt0(r.shares)} sh · no price</div></div>
+        <div class="spark-cell"></div><div class="val">—</div><div class="delta flat">—</div>`;
+      ul.appendChild(li); return;
+    }
+    const pillCls = r.dayP>0?"green":r.dayP<0?"red":"flat";
+    li.innerHTML=`
+      <div>
+        <div class="sym">${esc(r.symbol)} <span class="pill ${pillCls}">${pct(r.dayP)}</span></div>
+        <div class="meta">${fmt0(r.shares)} sh · ${usd(r.price)} · cost ${usd(r.cost)}</div>
+      </div>
+      <div class="spark-cell"><svg viewBox="0 0 64 26" preserveAspectRatio="none" style="width:64px;height:26px">${sparkSVG(r.series, r.prevClose, 64, 26)}</svg></div>
+      <div class="val">${usd(r.value)}</div>
+      <div class="delta ${cls(r.day)}">${r.day>=0?"+":"-"}${usd(Math.abs(r.day))} today</div>
+      <div class="delta ${cls(r.gain)}">${r.gain>=0?"+":"-"}${usd(Math.abs(r.gain))} (${pct(r.gainP)})</div>`;
+    // make gain span the spark column visually by appending under value
+    ul.appendChild(li);
+  });
+
+  $("updated").innerHTML = (lastStale?"⚠︎ last saved ":"Updated ")+timeAgo(lastTime)+" · refreshes every 20 min";
+  setStatus((lastStale?"Offline":"Live")+" · "+new Date(lastTime).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}), false, lastStale);
+}
+
+// sum intraday series across holdings (weighted by shares), aligned from the end
+function portfolioSeries(rows){
+  const ser = rows.filter(r=>r.series&&r.series.length>3).map(r=>({s:r.series, sh:r.shares}));
+  if(!ser.length) return null;
+  const len = Math.min(...ser.map(o=>o.s.length));
+  if(len<3) return null;
+  const out=[];
+  for(let i=0;i<len;i++){
+    let sum=0;
+    ser.forEach(o=>{ sum += o.sh * o.s[o.s.length-len+i]; });
+    out.push(sum);
+  }
+  return out;
+}
+
+let animRAF;
+function animateValue(el, target){
+  const start = parseFloat((el.dataset.v)||"0")||0;
+  const t0=performance.now(); cancelAnimationFrame(animRAF);
+  const step=now=>{
+    const k=Math.min(1,(now-t0)/600);
+    const e=1-Math.pow(1-k,3);
+    const v=start+(target-start)*e;
+    el.textContent=usd(v);
+    if(k<1) animRAF=requestAnimationFrame(step); else el.dataset.v=target;
+  };
+  animRAF=requestAnimationFrame(step);
+}
+
+//--- snapshot / helpers ---
+function saveSnapshot(h,q,t){ try{ localStorage.setItem(LS_SNAP,JSON.stringify({holdings:h,quotes:q,time:t})); }catch(e){} }
+function loadSnapshot(){ try{ return JSON.parse(localStorage.getItem(LS_SNAP)); }catch(e){ return null; } }
+function num(v){ const n=parseFloat(v); return isFinite(n)?n:0; }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function setStatus(t,busy,off){ $("status").innerHTML=(busy?'<span class="spin"></span> ':"")+esc(t);
+  $("liveDot").className="dot"+(off?" off":""); }
+function showBanner(t){ const b=$("banner"); b.textContent=t; b.style.display="block"; }
+function timeAgo(t){ if(!t) return "never"; const s=Math.round((Date.now()-t)/1000);
+  if(s<60) return "just now"; if(s<3600) return Math.floor(s/60)+"m ago";
+  if(s<86400) return Math.floor(s/3600)+"h ago"; return new Date(t).toLocaleDateString(); }
+
+//--- editor ---
+function openEditor(){ const b=$("editRows"); b.innerHTML="";
+  holdings.forEach(h=>addEditRow(h)); if(!holdings.length) addEditRow();
+  $("overlay").classList.add("open"); }
+function addEditRow(h){ h=h||{symbol:"",shares:"",cost:""};
+  const d=document.createElement("div"); d.className="edit-row";
+  d.innerHTML=`<input class="e-sym" placeholder="AAPL" autocapitalize="characters" value="${esc(h.symbol)}">
+    <input class="e-sh" placeholder="0" inputmode="decimal" value="${h.shares??""}">
+    <input class="e-co" placeholder="0.00" inputmode="decimal" value="${h.cost??""}">
+    <button class="del">&times;</button>`;
+  d.querySelector(".del").onclick=()=>d.remove(); $("editRows").appendChild(d); }
+function saveEditor(){
+  const next=[];
+  document.querySelectorAll("#editRows .edit-row").forEach(r=>{
+    const sym=r.querySelector(".e-sym").value.trim().toUpperCase(); if(!sym) return;
+    next.push({symbol:sym, shares:num(r.querySelector(".e-sh").value), cost:num(r.querySelector(".e-co").value)});
+  });
+  holdings=next; saveHoldings(); $("overlay").classList.remove("open"); refresh();
+}
+
+//--- wire up ---
+$("refreshBtn").onclick=refresh;
+$("editBtn").onclick=openEditor;
+$("addRow").onclick=()=>addEditRow();
+$("saveBtn").onclick=saveEditor;
+$("cancelBtn").onclick=()=>$("overlay").classList.remove("open");
+$("overlay").onclick=e=>{ if(e.target===$("overlay")) $("overlay").classList.remove("open"); };
+$("sort").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  sortKey=b.dataset.k; $("sort").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+  if(lastRows) draw();
+});
+
+setInterval(()=>{ if(Date.now()-lastFetch>=REFRESH_MS-1000) refresh(); }, 60*1000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden && Date.now()-lastFetch>=REFRESH_MS) refresh(); });
+
+const snap=loadSnapshot();
+if(snap){ buildRows(snap.holdings, snap.quotes); lastTime=snap.time; lastStale=true; draw(); }
+refresh();
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
